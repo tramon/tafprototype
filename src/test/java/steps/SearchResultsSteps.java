@@ -10,7 +10,6 @@ import pages.SearchResultsPage;
 import java.time.Duration;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.is;
 
 public class SearchResultsSteps extends ScenarioSteps {
 
