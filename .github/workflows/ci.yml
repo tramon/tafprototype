@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-report:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ '25' ]
+        env: [ 'uat' ]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: gradle
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      # Provides smarter Gradle caching + build scan friendly defaults
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run tests + generate Serenity report
+        env:
+          # Make headless execution stable in CI even if serenity.conf has headless.mode=false
+          SERENITY_HEADLESS_MODE: "true"
+        run: |
+          chmod +x ./gradlew
+          xvfb-run -a ./gradlew --no-daemon clean test aggregate \
+            -Denv=${{ matrix.env }} \
+            -Dheadless.mode=true \
+            -Dserenity.headless.mode=true
+
+      - name: Upload Serenity report (HTML)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: serenity-report-${{ github.run_number }}
+          path: target/site/serenity
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload test artifacts (JUnit, Cucumber, Timeline)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts-${{ github.run_number }}
+          path: |
+            build/test-results
+            build/reports/tests
+            target/test-results
+            target/cucumber
+          if-no-files-found: warn
+          retention-days: 14
