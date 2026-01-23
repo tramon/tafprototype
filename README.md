@@ -1,3 +1,5 @@
+![Project logo](docs/images/taf_logo.jpg)
+
 # TEST AUTOMATION FRAMEWORK
 ### Prototype
 ### Universal
@@ -7,13 +9,14 @@
 - Serenity BDD
   - REST-Assured
   - JUnit 5
+  - Serenity Reporting
 - Cucumber
-- Log4j-Slf4j
+- Slf4j-logback
 - Lombok
 
 ### To run tests:
   ```
-  $ ./gradlew clean test -Denv=uat aggregate
+  $ ./gradlew clean test aggregate -Denv=uat
   $ ./gradlew test -Denv=uat -Dcucumber.filter.tags="@runThisTest"
   $ ./gradlew test -Dgroups=excluded
   $ ./gradlew test -DincludeTags=excluded
